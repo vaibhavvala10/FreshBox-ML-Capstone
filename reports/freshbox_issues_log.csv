@@ -1,0 +1,20 @@
+﻿dataset,issue_or_check,records_affected,action_taken,status_or_notes
+customers.csv,Exact duplicate rows,83,Removed exact duplicate rows.,Confirmed issue; duplicates removed during cleaning.
+customers.csv,Repeated customer IDs,334,"Reviewed repeated IDs; conflicting plan_type values set to missing, then duplicate customer rows removed.",Final clean_customers.csv has 0 duplicate customer IDs and 84 missing plan_type values resulting from conflict resolution.
+customers.csv,Inconsistent city names,19,"Standardized city capitalization and whitespace; mapped Bangalore to Bengaluru, Bombay to Mumbai, and New Delhi to Delhi.",Confirmed inconsistency; city names standardized.
+monthly_activity.csv,Negative order values,62,Flagged using negative_order_value; original values retained.,Potential data-quality issue; could represent refunds or source errors and requires business confirmation.
+monthly_activity.csv,"Order value per order above INR 2,460",2373,Flagged using high_order_value; original values retained.,High-value observations; not confirmed errors.
+monthly_activity.csv,"Discount amount above INR 1,000",1181,Flagged using high_discount; original values retained.,High-value observations; not confirmed errors.
+monthly_activity.csv,Ratings above 5 in months 9–14,30254,Divided these ratings by 2 in the derived avg_rating_clean column.,Rating-scale inconsistency addressed in avg_rating_clean; original avg_rating retained.
+monthly_activity.csv,Missing average ratings,71403,Retained as missing; no imputation applied.,Blank ratings may indicate that no rating was submitted; potentially expected missingness.
+monthly_activity.csv,Missing last login dates,128,Retained as missing.,Missing login-date values; no imputation applied.
+monthly_activity.csv,High app sessions (IQR upper bound 20.5),3373,Flagged using high_app_sessions; original values retained.,Statistical outliers; not confirmed errors.
+monthly_activity.csv,Zero app sessions with a recorded login date,8700,Flagged using zero_sessions_with_login; original values retained.,Potential inconsistency requiring review.
+labels_train.csv,Duplicate customer-month pairs,0,Checked customer_id and snapshot_month together; no duplicate pairs found.,No issue found. Repeated customer IDs across different snapshot months are expected.
+labels_train.csv,Missing values and exact duplicate rows,0,Checked all columns and exact row duplicates; none found.,No issue found in these checks.
+test_features.csv,Missing average ratings,4020,Retained as missing; no imputation applied.,Blank ratings may indicate that no rating was submitted.
+test_features.csv,Missing last login dates,45,Retained as missing; no imputation applied.,Missing login-date values.
+test_features.csv,Exact duplicate rows and duplicate customer IDs,0,Checked exact rows and customer IDs; none found.,No issue found in these checks.
+daily_city_orders.csv,Exact duplicate rows / duplicate date-city pairs,8,Remove exact duplicate rows while retaining one record per date-city pair.,Confirmed duplicate records; verify cleaned file after deduplication.
+daily_city_orders.csv,Missing Kolkata date-city records,8,Investigate missing dates and recover source values if available; do not automatically replace with zero.,Missing Kolkata records from 2025-07-28 through 2025-08-04.
+daily_city_orders.csv,Missing values across six columns,0,No action required.,No missing values found in the six columns.
