@@ -1,0 +1,4 @@
+Scenario,Eligible Customers,Selected Customers,Voucher Cost,Remaining Budget,Expected Net Value
+Conservative (20%),525,525,105000,95000,77039.29
+Expected (30%),979,979,195800,4200,187490.95
+Optimistic (40%),1586,1000,200000,0,316630.86
