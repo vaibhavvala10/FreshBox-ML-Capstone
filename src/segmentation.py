@@ -6,6 +6,7 @@ from sklearn.cluster import KMeans
 # Read the cleaned Phase 1 files
 ROOT = Path(__file__).resolve().parents[1]
 monthly = pd.read_csv(ROOT / "data" / "monthly_clean.csv")
+labels = pd.read_csv(ROOT / "raw_data" / "labels_train.csv")
 
 # Recreate the exact customer-level aggregation from Phase 2
 customer_activity = monthly.groupby("customer_id").agg(
@@ -65,12 +66,52 @@ model = KMeans(
 
 customer_activity["cluster"] = model.fit_predict(X_scaled)
 
-# Save the reconstructed customer segments
-output_path = ROOT / "data" / "customer_segments.csv"
-customer_activity.to_csv(output_path, index=False)
+data_dir = ROOT / "data"
+segments_path = data_dir / "customer_segments.csv"
+persona_path = data_dir / "customer_persona_summary.csv"
+
+customer_activity.to_csv(segments_path, index=False)
+
+segment_labels = labels.merge(
+    customer_activity[["customer_id", "cluster"]],
+    on="customer_id",
+    how="inner",
+    validate="many_to_one"
+)
+
+churn_summary = segment_labels.groupby("cluster").agg(
+    total_snapshots=("churned_next_month", "count"),
+    churned_snapshots=("churned_next_month", "sum"),
+    unique_customers=("customer_id", "nunique")
+).reset_index()
+churn_summary["churn_rate"] = (
+    churn_summary["churned_snapshots"]
+    / churn_summary["total_snapshots"]
+    * 100
+)
+
+persona_data = customer_activity.groupby("cluster").agg(
+    customers=("customer_id", "count"),
+    avg_orders=("avg_orders", "mean"),
+    avg_order_value=("median_order_value", "mean"),
+    avg_discount=("median_discount", "mean"),
+    avg_skipped_weeks=("avg_skipped_weeks", "mean"),
+    avg_rating=("avg_rating", "mean"),
+    avg_support_tickets=("avg_support_tickets", "mean"),
+    avg_payment_failures=("avg_payment_failures", "mean"),
+    avg_app_sessions=("avg_app_sessions", "mean")
+).reset_index()
+
+persona_data = persona_data.merge(
+    churn_summary[["cluster", "churn_rate"]],
+    on="cluster",
+    how="left",
+    validate="one_to_one"
+)
+persona_data.to_csv(persona_path, index=False)
 
 # Validation
-print("\nCustomer segments saved:", output_path)
+print("\nCustomer segments saved:", segments_path)
 print("Shape:", customer_activity.shape)
 print("Unique customers:", customer_activity["customer_id"].nunique())
 
@@ -79,3 +120,4 @@ print(customer_activity["cluster"].value_counts().sort_index())
 
 print("\nFirst five rows:")
 print(customer_activity.head())
+print("\nCustomer persona summary saved:", persona_path)

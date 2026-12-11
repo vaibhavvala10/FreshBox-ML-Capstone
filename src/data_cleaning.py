@@ -116,3 +116,47 @@ monthly_clean_df.to_csv(OUTPUT / "monthly_clean.csv", index=False)
 
 print("Monthly cleaning complete:", monthly_clean_df.shape)
 print("App sessions upper bound:", upper_bound)
+
+
+# -----------------------------
+# 3. Prepare daily city activity
+# -----------------------------
+daily_df = pd.read_csv(RAW / "daily_city_orders.csv")
+daily_df["date"] = pd.to_datetime(daily_df["date"])
+daily_df = daily_df.drop_duplicates().copy()
+
+expected_kolkata_dates = pd.date_range(
+    start="2025-07-28",
+    end="2025-08-04",
+    freq="D"
+)
+existing_kolkata_dates = daily_df.loc[
+    daily_df["city"] == "Kolkata", "date"
+]
+missing_kolkata_dates = expected_kolkata_dates.difference(
+    existing_kolkata_dates
+)
+
+missing_rows = pd.DataFrame({
+    "date": missing_kolkata_dates,
+    "city": "Kolkata",
+    "orders": pd.NA,
+    "active_subscribers": pd.NA,
+    "promotion_running": pd.NA,
+    "public_holiday": pd.NA
+})
+
+daily_clean_df = pd.concat(
+    [daily_df, missing_rows],
+    ignore_index=True
+).sort_values(
+    ["city", "date"]
+).reset_index(drop=True)
+
+if daily_clean_df.duplicated(["date", "city"]).any():
+    raise ValueError("Duplicate city-date rows found in daily activity.")
+
+daily_clean_df.to_csv(OUTPUT / "daily_clean.csv", index=False)
+
+print("Daily city activity prepared:", daily_clean_df.shape)
+print("Inserted missing Kolkata dates:", len(missing_kolkata_dates))

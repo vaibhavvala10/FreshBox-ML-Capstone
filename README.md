@@ -47,20 +47,38 @@ Name: Vaibhav Vala
 
 ## Rebuild All Project Outputs
 
-Place the original raw datasets in the configured raw data directory.
+Place these source files in `raw_data/`:
+
+- `customers.csv`
+- `monthly_activity.csv`
+- `daily_city_orders.csv`
+- `labels_train.csv`
+- `test_features.csv`
 
 Activate the virtual environment, then run:
 
-    python run_pipeline.py
+    python3 run_pipeline.py
 
-This runs the cleaning, segmentation, churn prediction,
-order forecasting and voucher selection scripts in sequence.
+The pipeline runs the current notebook workflow in sequence:
+
+1. Customer, monthly activity and daily city data preparation.
+2. Customer segmentation and persona summary.
+3. Month 15 churn probability prediction.
+4. June 1-28, 2026 city order forecast.
+5. Budget-constrained voucher selection and sensitivity analysis.
+
+Generated datasets are written to `data/`. The churn stage also writes
+the detailed `freshbox_month15_churn_predictions.csv` table; the
+dashboard-facing `churn_test.csv` retains the `customer_id` and
+`churn_probability` columns.
 
 ## Notebooks
 
 The `notebooks/` folder contains the notebooks for the project phases.
 
-- phase1_cleaning.ipynb: Data cleaning and preprocessing.
-- phase2_segmentation.ipynb: Customer segmentation and persona analysis.
-- phase3_churn.ipynb: Customer churn prediction.
-- phase4_5_forecast_and_retention.ipynb: City-wise order forecasting and Phase 5 voucher selection, retention value calculation and sensitivity analysis.
+- `phase_1_2_data_audit_and_segmentation.ipynb`: Customer, monthly and
+  daily data audit, cleaning, segmentation and persona analysis.
+- `phase_3_freshbox-churn-prediction.ipynb`: Churn feature engineering,
+  model selection and Month 15 predictions.
+- `phase4_5_forecast_and_retention.ipynb`: City order forecasting,
+  voucher selection, retention value calculation and sensitivity analysis.

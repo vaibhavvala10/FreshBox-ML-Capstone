@@ -4,17 +4,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 
-scripts = [
-    "src/rebuild_cleaning.py",
-    "src/rebuild_segments.py",
-    "src/rebuild_churn.py",
-    "src/rebuild_forecast.py",
-    "src/rebuild_vouchers.py",
+stages = [
+    ("Phase 1: cleaning and daily audit", "src/data_cleaning.py"),
+    ("Phase 2: segmentation and personas", "src/segmentation.py"),
+    ("Phase 3: churn predictions", "src/churn_prediction.py"),
+    ("Phase 4: city order forecast", "src/forecasting.py"),
+    ("Phase 5: voucher selection", "src/rebuild_vouchers.py"),
 ]
 
-for script in scripts:
+for stage, script in stages:
     print(f"\n{'=' * 60}")
-    print(f"RUNNING: {script}")
+    print(f"{stage}\nRUNNING: {script}")
     print("=" * 60)
     subprocess.run(
         [sys.executable, str(ROOT / script)],
@@ -22,4 +22,4 @@ for script in scripts:
         check=True
     )
 
-print("\nALL FIVE PHASES REBUILT SUCCESSFULLY.")
+print("\nALL PIPELINE STAGES COMPLETED SUCCESSFULLY.")

@@ -114,9 +114,9 @@ lag_df = lag_df.merge(
     how="left"
 )
 
-lag_df["day_of_week"] = lag_df["date"].dt.dayofweek
+lag_df["day_of_week"] = lag_df["date"].dt.day_of_week
 lag_df["month"] = lag_df["date"].dt.month
-lag_df["day_of_year"] = lag_df["date"].dt.dayofyear
+lag_df["day_of_year"] = lag_df["date"].dt.day_of_year
 
 date_origin = daily_orders_df["date"].min()
 
