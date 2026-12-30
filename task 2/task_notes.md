@@ -178,3 +178,78 @@ Although the budget allows up to 500 vouchers, we selected only 45 because the r
 - viva_voucher_list_task2.csv
 
 The original Task 1 voucher list was preserved separately.
+
+
+
+## Task 3: Pune Data Correction and Customer Segmentation
+
+### 1. Problem Identified
+
+Pune's order and discount amounts (`order_value_inr` and `discount_used_inr`) for April–June 2025 (months 4–6) were stored in paise instead of rupees.
+
+Therefore, these values were 100 times larger than their actual amounts.
+
+### 2. Data Correction
+
+The correction was applied only to Pune records for months 4, 5 and 6.
+
+- City: Pune
+- Months: 4, 5 and 6
+- Records corrected: 2,597
+- Columns corrected:
+  - `order_value_inr`
+  - `discount_used_inr`
+
+Both columns were divided by 100 for the selected records.
+
+Example:
+
+- Original order value: ₹2,33,700
+- Corrected order value: ₹2,337
+- Original discount: ₹51,300
+- Corrected discount: ₹513
+
+Other cities and months were not changed.
+
+### 3. Data Validation
+
+After correction, the monthly dataset was checked again.
+
+- Corrected dataset shape: 150,779 rows and 15 columns
+- Duplicate rows: 0
+- Negative order values: 62
+- High order values: 0
+- High discounts (above ₹1,000): 274
+
+The remaining negative order values and high discounts were retained for further analysis.
+
+### 4. Customer Segmentation
+
+After correcting the Pune amounts, customer activity features were rebuilt using the corrected monthly dataset.
+
+The existing K-Means segmentation pipeline was rerun to generate updated customer personas.
+
+The corrected order and discount values were included in customer-level aggregation.
+
+### 5. Updated Persona Results
+
+| Cluster | Customer Persona | Customers | Average Order Value | Average Discount | Churn Rate |
+|---|---|---:|---:|---:|---:|
+| 0 | Low-Engagement, Infrequent | 5,662 | ₹1,336.33 | ₹13.44 | 10.51% |
+| 1 | Discount-Responsive | 3,157 | ₹2,796.29 | ₹267.16 | 6.98% |
+| 2 | Loyal, Highly Engaged | 8,989 | ₹3,716.07 | ₹8.25 | 6.73% |
+| 3 | Payment & Support At-Risk | 1,669 | ₹3,178.11 | ₹41.63 | 19.16% |
+
+### 6. Explanation of Changes
+
+Before correction, Pune's order and discount amounts for months 4–6 were incorrectly inflated because the values were stored in paise.
+
+Dividing these values by 100 converted them into the correct rupee amounts.
+
+This correction improved the accuracy of customer-level order and discount features used for segmentation.
+
+The existing segmentation pipeline was rerun using the corrected data, resulting in updated customer personas and statistics.
+
+The existing segmentation approach was retained; only the affected data values were corrected before rebuilding the personas.
+
+
